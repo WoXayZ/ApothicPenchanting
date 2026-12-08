@@ -1,0 +1,13 @@
+{
+  "block.apothicpenchanting.apothic_penchanting_table": "Apothic Penchanting Table",
+  "block.apothicpenchanting.apothic_penchanting_table.desc": "A cosmetic variant of the Enchanting Table.",
+  "gui.apothicpenchanting.eterna": "Eterna",
+  "gui.apothicpenchanting.quanta": "Quanta",
+  "gui.apothicpenchanting.arcana": "Arcana",
+  "gui.apothicpenchanting.stable": "Stable",
+  "gui.apothicpenchanting.infuse": "Infuse",
+  "gui.apothicpenchanting.stat_line": "%s: %s",
+  "gui.apothicpenchanting.missing_stat": "%s: %s/%s",
+  "gui.apothicpenchanting.missing_lapis": "Lapis",
+  "gui.apothicpenchanting.missing_levels": "Level %s"
+}

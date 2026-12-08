@@ -1,0 +1,76 @@
+package com.woxayz.apothicpenchanting.table;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import dev.shadowsoffire.apothic_enchanting.Ench;
+import dev.shadowsoffire.apothic_enchanting.table.EnchantmentTableStats;
+import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
+import dev.shadowsoffire.apothic_enchanting.table.RavenEnchantingTableBlock;
+import dev.shadowsoffire.apothic_enchanting.table.RavenTableStats;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+
+import archives.tater.penchant.PenchantCompat;
+import archives.tater.penchant.registry.PenchantFlag;
+import archives.tater.penchant.util.PenchantmentHelper;
+
+public final class TablePower {
+    private TablePower() {}
+
+    public static TableStats compute(Player player, Level level, BlockPos pos, ItemStack stack) {
+        EnchantmentTableStats gathered = gather(level, pos, stack.getEnchantmentValue());
+        float eterna = gathered.tableEterna();
+        float quanta = gathered.quanta();
+        float arcana = gathered.arcana();
+        boolean raven = level.getBlockState(pos).is(Ench.Blocks.RAVEN_ENCHANTING_TABLE.value());
+        int maxEterna = maxEterna(player);
+        if (raven && level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity table) {
+            RavenTableStats sliders = table.getData(RavenTableStats.TYPE);
+            eterna = sliders.eterna();
+            quanta = sliders.quanta();
+            arcana = sliders.arcana();
+        }
+        eterna = Math.min(eterna, maxEterna);
+
+        Set<ResourceLocation> blacklist = new HashSet<>();
+        gathered.blacklist().forEach(holder -> {
+            if (holder.getKey() != null) blacklist.add(holder.getKey().location());
+        });
+
+        boolean infusion = InfusionRecipe.findMatch(level, stack, eterna, quanta, arcana) != null;
+        return new TableStats(true, eterna, quanta, arcana, gathered.clues(), gathered.treasure(), gathered.stable(), raven, maxEterna, infusion, Set.copyOf(blacklist));
+    }
+
+    /**
+     * With Penchant's lenient bookshelf module, shelves anywhere in the 7×4×7 count, with or without the air gap.
+     * Otherwise Apothic keeps the vanilla ring and the line-of-sight check.
+     */
+    private static EnchantmentTableStats gather(Level level, BlockPos pos, int itemEnchantability) {
+        if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) {
+            return EnchantmentTableStats.gatherStats(level, pos, itemEnchantability);
+        }
+        var offsets = PenchantCompat.ENCHIRIDION_INSTALLED
+                ? EnchantingTableBlock.BOOKSHELF_OFFSETS
+                : PenchantmentHelper.getBookshelfOffsets();
+        EnchantmentTableStats.Builder builder = new EnchantmentTableStats.Builder(itemEnchantability);
+        for (BlockPos offset : offsets) {
+            EnchantmentTableStats.gatherStats(builder, level, pos.offset(offset));
+        }
+        return builder.build();
+    }
+
+    public static int maxEterna(Player player) {
+        return (int) player.getAttributeValue(Ench.Attributes.MAX_ETERNA);
+    }
+
+    public static boolean isRaven(Level level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof RavenEnchantingTableBlock;
+    }
+}

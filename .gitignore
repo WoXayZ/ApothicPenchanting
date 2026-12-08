@@ -1,0 +1,17 @@
+.gradle/
+build/
+run/
+runs/
+out/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+.DS_Store
+Thumbs.db
+
+# Third-party mods, not redistributed. Drop them in libs/ to build.
+libs/*.jar

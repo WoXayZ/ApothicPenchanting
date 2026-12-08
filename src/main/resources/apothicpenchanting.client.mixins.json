@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.woxayz.apothicpenchanting.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ContainerScreenFields",
+    "EnchantmentSlotWidgetMixin",
+    "PenchantmentScreenMixin",
+    "ScreenWidgets"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

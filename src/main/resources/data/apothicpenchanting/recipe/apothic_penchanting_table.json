@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:enchanting_table" },
+    { "tag": "apothic_enchanting:tomes" }
+  ],
+  "result": {
+    "count": 1,
+    "id": "apothicpenchanting:apothic_penchanting_table"
+  }
+}
