@@ -3,21 +3,18 @@ package com.woxayz.apothicpenchanting.table;
 import java.util.HashSet;
 import java.util.Set;
 
-import dev.shadowsoffire.apothic_enchanting.Ench;
-import dev.shadowsoffire.apothic_enchanting.table.EnchantmentTableStats;
-import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
-import dev.shadowsoffire.apothic_enchanting.table.RavenEnchantingTableBlock;
-import dev.shadowsoffire.apothic_enchanting.table.RavenTableStats;
+import dev.shadowsoffire.apotheosis.ench.table.ApothEnchantmentMenu;
+import dev.shadowsoffire.apotheosis.ench.table.EnchantingRecipe;
+import dev.shadowsoffire.apotheosis.ench.table.EnchantingStatRegistry;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.EnchantingTableBlock;
-import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.world.level.block.LecternBlock;
 
-import archives.tater.penchant.PenchantCompat;
 import archives.tater.penchant.registry.PenchantFlag;
 import archives.tater.penchant.util.PenchantmentHelper;
 
@@ -25,69 +22,60 @@ public final class TablePower {
     private TablePower() {}
 
     public static TableStats compute(Player player, Level level, BlockPos pos, ItemStack stack) {
-        EnchantmentTableStats gathered = gather(level, pos, stack.getEnchantmentValue());
-        float eterna = gathered.tableEterna();
+        ApothEnchantmentMenu.TableStats gathered = gather(level, pos, stack.getEnchantmentValue());
+        float eterna = gathered.eterna();
         float quanta = gathered.quanta();
         float arcana = gathered.arcana();
-        boolean raven = level.getBlockState(pos).is(Ench.Blocks.RAVEN_ENCHANTING_TABLE.value());
-        int maxEterna = maxEterna(player);
-        if (raven && level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity table) {
-            RavenTableStats sliders = table.getData(RavenTableStats.TYPE);
-            eterna = sliders.eterna();
-            quanta = sliders.quanta();
-            arcana = sliders.arcana();
-        }
-        eterna = Math.min(eterna, maxEterna);
+        int maxEterna = absoluteMaxEterna();
 
         Set<ResourceLocation> blacklist = new HashSet<>();
-        gathered.blacklist().forEach(holder -> {
-            if (holder.getKey() != null) blacklist.add(holder.getKey().location());
+        gathered.blacklist().forEach(enchantment -> {
+            ResourceLocation id = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
+            if (id != null) blacklist.add(id);
         });
 
-        boolean infusion = InfusionRecipe.findMatch(level, stack, eterna, quanta, arcana) != null;
-        return new TableStats(true, eterna, quanta, arcana, gathered.clues(), gathered.treasure(), gathered.stable(), raven, maxEterna, infusion, lecternBooks(level, pos), Set.copyOf(blacklist));
+        boolean infusion = EnchantingRecipe.findMatch(level, stack, eterna, quanta, arcana) != null;
+        boolean stable = gathered.rectification() >= 100f;
+        return new TableStats(true, eterna, quanta, arcana, gathered.clues(), gathered.treasure(), stable, maxEterna, infusion, lecternBooks(level, pos), Set.copyOf(blacklist));
     }
 
     /**
      * With Penchant's lenient bookshelf module, shelves anywhere in the 7×4×7 count, with or without the air gap.
-     * Otherwise Apothic keeps the vanilla ring and the line-of-sight check.
+     * Otherwise Apotheosis keeps the vanilla ring and the line-of-sight check.
      */
-    private static EnchantmentTableStats gather(Level level, BlockPos pos, int itemEnchantability) {
+    private static ApothEnchantmentMenu.TableStats gather(Level level, BlockPos pos, int itemEnchantability) {
         if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) {
-            return EnchantmentTableStats.gatherStats(level, pos, itemEnchantability);
+            return ApothEnchantmentMenu.gatherStats(level, pos, itemEnchantability);
         }
-        EnchantmentTableStats.Builder builder = new EnchantmentTableStats.Builder(itemEnchantability);
+        ApothEnchantmentMenu.TableStats.Builder builder = new ApothEnchantmentMenu.TableStats.Builder(itemEnchantability);
         for (BlockPos offset : offsets()) {
-            EnchantmentTableStats.gatherStats(builder, level, pos.offset(offset));
+            ApothEnchantmentMenu.gatherStats(builder, level, pos.offset(offset));
         }
         return builder.build();
     }
 
     private static java.util.List<BlockPos> offsets() {
-        if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) return EnchantingTableBlock.BOOKSHELF_OFFSETS;
-        return PenchantCompat.ENCHIRIDION_INSTALLED
-                ? EnchantingTableBlock.BOOKSHELF_OFFSETS
-                : PenchantmentHelper.getBookshelfOffsets();
+        if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) {
+            return net.minecraft.world.level.block.EnchantmentTableBlock.BOOKSHELF_OFFSETS;
+        }
+        return PenchantmentHelper.bookshelfOffsets();
+    }
+
+    /** Apotheosis 1.20.1 draws Eterna against the absolute cap, 50. */
+    private static int absoluteMaxEterna() {
+        return Math.max(50, Math.round(EnchantingStatRegistry.getAbsoluteMaxEterna()));
     }
 
     /** Penchant counts an empty lectern as 3 books, and 4 when it holds a book. Eterna does not include that. */
     private static int lecternBooks(Level level, BlockPos pos) {
         int books = 0;
         for (BlockPos offset : offsets()) {
-            if (!EnchantingTableBlock.isValidBookShelf(level, pos, offset)) continue;
+            if (!net.minecraft.world.level.block.EnchantmentTableBlock.isValidBookShelf(level, pos, offset)) continue;
             var state = level.getBlockState(pos.offset(offset));
-            if (state.hasProperty(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
-                books += state.getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK) ? 4 : 3;
+            if (state.hasProperty(LecternBlock.HAS_BOOK)) {
+                books += PenchantmentHelper.lecternBookCount(state);
             }
         }
         return books;
-    }
-
-    public static int maxEterna(Player player) {
-        return (int) player.getAttributeValue(Ench.Attributes.MAX_ETERNA);
-    }
-
-    public static boolean isRaven(Level level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof RavenEnchantingTableBlock;
     }
 }

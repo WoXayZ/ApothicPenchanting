@@ -1,14 +1,13 @@
 package com.woxayz.apothicpenchanting.client;
 
-import java.time.Duration;
-
-import com.woxayz.apothicpenchanting.ApothicPenchanting;
+import com.woxayz.apothicpenchanting.network.ApothicPenchantNetworking;
 import com.woxayz.apothicpenchanting.network.InfusePayload;
 import com.woxayz.apothicpenchanting.table.GuiLayout;
+import com.woxayz.apothicpenchanting.table.SyncedTableStats;
 import com.woxayz.apothicpenchanting.table.TableStats;
 
-import dev.shadowsoffire.apothic_enchanting.table.EnchantingStatRegistry;
-import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
+import dev.shadowsoffire.apotheosis.ench.table.EnchantingRecipe;
+import dev.shadowsoffire.apotheosis.ench.table.EnchantingStatRegistry;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -21,8 +20,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import archives.tater.penchant.menu.PenchantmentMenu;
 
@@ -41,7 +38,7 @@ public class InfuseButton extends AbstractWidget {
     public InfuseButton(int x, int y, PenchantmentMenu menu) {
         super(x, y, GuiLayout.INFUSE_WIDTH, GuiLayout.INFUSE_HEIGHT, Component.empty());
         this.menu = menu;
-        setTooltipDelay(Duration.ZERO);
+        setTooltipDelay(0);
     }
 
     @Override
@@ -66,7 +63,7 @@ public class InfuseButton extends AbstractWidget {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && active && isMouseOver(mouseX, mouseY)) {
-            PacketDistributor.sendToServer(InfusePayload.INSTANCE);
+            ApothicPenchantNetworking.sendToServer(InfusePayload.INSTANCE);
             return true;
         }
         return false;
@@ -80,14 +77,14 @@ public class InfuseButton extends AbstractWidget {
         Player player = minecraft.player;
         ItemStack stack = menu.getEnchantingStack();
         if (player == null || minecraft.level == null || stack.isEmpty() || !menu.isEnchanting() || menu.isDisenchanting()) return null;
-        TableStats stats = StatStripWidget.shown();
-        InfusionRecipe recipe = InfusionRecipe.findItemMatch(minecraft.level, stack);
+        TableStats stats = SyncedTableStats.get();
+        EnchantingRecipe recipe = EnchantingRecipe.findItemMatch(minecraft.level, stack);
         if (recipe == null) return null;
         EnchantingStatRegistry.Stats required = recipe.getRequirements();
         int cost = Math.max(1, (int) Math.ceil(required.eterna()));
-        boolean statsMet = InfusionRecipe.findMatch(minecraft.level, stack, stats.eterna(), stats.quanta(), stats.arcana()) != null;
+        boolean statsMet = EnchantingRecipe.findMatch(minecraft.level, stack, stats.eterna(), stats.quanta(), stats.arcana()) != null;
         boolean canPay = player.isCreative() || (!menu.getIngredientStack().isEmpty() && player.experienceLevel >= cost);
-        MutableComponent text = requirements(recipe);
+        MutableComponent text = requirements(recipe, stats.maxEterna());
         if (statsMet && canPay) {
             text = recipe.getOutput().getHoverName().copy().append("\n").append(text);
         } else if (!player.isCreative()) {
@@ -102,43 +99,43 @@ public class InfuseButton extends AbstractWidget {
     }
 
     /** Same lines JEI draws when a stat track of an infusion recipe is hovered. */
-    private static MutableComponent requirements(InfusionRecipe recipe) {
+    private static MutableComponent requirements(EnchantingRecipe recipe, int maxEterna) {
         EnchantingStatRegistry.Stats min = recipe.getRequirements();
         EnchantingStatRegistry.Stats max = recipe.getMaxRequirements();
         MutableComponent text = Component.empty();
-        text.append(Component.translatable("gui.apothic_enchanting.enchant.eterna").withStyle(ChatFormatting.GREEN));
-        eterna(text, min.eterna(), max.eterna());
-        text.append("\n").append(Component.translatable("gui.apothic_enchanting.enchant.quanta").withStyle(ChatFormatting.RED));
+        text.append(Component.translatable("gui.apotheosis.enchant.eterna").withStyle(ChatFormatting.GREEN));
+        eterna(text, min.eterna(), max.eterna(), maxEterna);
+        text.append("\n").append(Component.translatable("gui.apotheosis.enchant.quanta").withStyle(ChatFormatting.RED));
         percent(text, min.quanta(), max.quanta());
-        text.append("\n").append(Component.translatable("gui.apothic_enchanting.enchant.arcana").withStyle(ChatFormatting.DARK_PURPLE));
+        text.append("\n").append(Component.translatable("gui.apotheosis.enchant.arcana").withStyle(ChatFormatting.DARK_PURPLE));
         percent(text, min.arcana(), max.arcana());
         return text;
     }
 
-    private static void eterna(MutableComponent text, float min, float max) {
+    private static void eterna(MutableComponent text, float min, float max, int cap) {
         if (Float.compare(min, max) == 0) {
-            text.append("\n").append(Component.translatable("info.apothic_enchanting.eterna_exact", min, 100).withStyle(ChatFormatting.GRAY));
+            text.append("\n").append(Component.translatable("info.apotheosis.eterna_exact", min, cap).withStyle(ChatFormatting.GRAY));
         } else {
-            text.append("\n").append(Component.translatable("info.apothic_enchanting.eterna_at_least", min, 100).withStyle(ChatFormatting.GRAY));
+            text.append("\n").append(Component.translatable("info.apotheosis.eterna_at_least", min, cap).withStyle(ChatFormatting.GRAY));
             if (max > -1f) {
-                text.append("\n").append(Component.translatable("info.apothic_enchanting.eterna_at_most", max, 100).withStyle(ChatFormatting.GRAY));
+                text.append("\n").append(Component.translatable("info.apotheosis.eterna_at_most", max, cap).withStyle(ChatFormatting.GRAY));
             }
         }
     }
 
     private static void percent(MutableComponent text, float min, float max) {
         if (Float.compare(min, max) == 0) {
-            text.append("\n").append(Component.translatable("info.apothic_enchanting.percent_exact", min).withStyle(ChatFormatting.GRAY));
+            text.append("\n").append(Component.translatable("info.apotheosis.percent_exact", min).withStyle(ChatFormatting.GRAY));
         } else {
-            text.append("\n").append(Component.translatable("info.apothic_enchanting.percent_at_least", min).withStyle(ChatFormatting.GRAY));
+            text.append("\n").append(Component.translatable("info.apotheosis.percent_at_least", min).withStyle(ChatFormatting.GRAY));
             if (max > -1f) {
-                text.append("\n").append(Component.translatable("info.apothic_enchanting.percent_at_most", max).withStyle(ChatFormatting.GRAY));
+                text.append("\n").append(Component.translatable("info.apotheosis.percent_at_most", max).withStyle(ChatFormatting.GRAY));
             }
         }
     }
 
     private static ResourceLocation sprite(String name) {
-        return ResourceLocation.fromNamespaceAndPath(ApothicPenchanting.MOD_ID, "textures/gui/sprites/" + name + ".png");
+        return new ResourceLocation("apothicpenchanting", "textures/gui/sprites/" + name + ".png");
     }
 
     private record Offer(boolean ready, Component tip) {}

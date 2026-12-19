@@ -21,10 +21,7 @@ public final class GuiLayout {
     public static final int BAR_TOP = 93;
     public static final int BAR_SPAN = 24;
 
-    public static final int CURSOR_WIDTH = 4;
-    public static final int CURSOR_HEIGHT = 7;
-
-    /** Same place Apothic draws the stat names, just left of the tracks. */
+    /** Same place Apotheosis draws the stat names, just left of the tracks. */
     public static final int LABEL_X = 19;
     public static final int[] LABEL_COLOR = {0x3DB53D, 0xFC5454, 0xA800A8};
 

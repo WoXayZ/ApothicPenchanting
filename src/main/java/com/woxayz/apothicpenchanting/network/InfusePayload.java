@@ -1,31 +1,29 @@
 package com.woxayz.apothicpenchanting.network;
 
-import com.woxayz.apothicpenchanting.ApothicPenchanting;
 import com.woxayz.apothicpenchanting.table.TableMenuHooks;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
 
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import java.util.function.Supplier;
 
-public record InfusePayload() implements CustomPacketPayload {
+public record InfusePayload() {
     public static final InfusePayload INSTANCE = new InfusePayload();
-    public static final Type<InfusePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ApothicPenchanting.MOD_ID, "infuse"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, InfusePayload> CODEC = StreamCodec.unit(INSTANCE);
 
-    public static void handle(InfusePayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer && context.player().containerMenu instanceof TableMenuHooks hooks) {
+    public static void encode(InfusePayload payload, FriendlyByteBuf buf) {}
+
+    public static InfusePayload decode(FriendlyByteBuf buf) {
+        return INSTANCE;
+    }
+
+    public static void handle(InfusePayload payload, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() -> {
+            ServerPlayer player = context.get().getSender();
+            if (player != null && player.containerMenu instanceof TableMenuHooks hooks) {
                 hooks.apothicpenchanting$infuse();
             }
         });
-    }
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+        context.get().setPacketHandled(true);
     }
 }

@@ -43,8 +43,8 @@ def download(file_id: str, filename: str) -> None:
 def main() -> None:
     props = read_properties(ROOT / "gradle.properties")
     minecraft = props["minecraft_version"]
-    download(props["penchant_file"], f"penchant-neoforge-{props['penchant_version']}.jar")
-    download(props["apothic_file"], f"ApothicEnchanting-{minecraft}-{props['apothic_version']}.jar")
+    download(props["penchant_file"], f"penchant-forge-{props['penchant_version']}.jar")
+    download(props["apotheosis_file"], f"Apotheosis-{minecraft}-{props['apotheosis_version']}.jar")
     download(props["attributes_file"], f"ApothicAttributes-{props['apothic_attributes_version']}.jar")
     download(props["placebo_file"], f"Placebo-{props['placebo_version']}.jar")
 

@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import archives.tater.penchant.client.gui.ScrollbarComponent;
 
-@Mixin(ScrollbarComponent.class)
+@Mixin(value = ScrollbarComponent.class, remap = false)
 public interface ScrollbarFields {
     @Accessor("y")
     int apothicpenchanting$y();

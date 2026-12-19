@@ -6,7 +6,5 @@ public interface TableMenuHooks {
 
     void apothicpenchanting$infuse();
 
-    void apothicpenchanting$setRaven(int eterna, int quanta, int arcana);
-
     void apothicpenchanting$republish();
 }

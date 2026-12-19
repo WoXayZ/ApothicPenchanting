@@ -2,10 +2,10 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.woxayz.apothicpenchanting.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "apothicpenchanting.refmap.json",
   "mixins": [
-    "CreativeTabBooksMixin",
-    "EnchantingTableMixin",
+    "BlockEntityTypeAccess",
     "LibraryExtractMixin",
     "PenchantmentMenuMixin",
     "TableDropsMixin"

@@ -11,35 +11,35 @@ description='''${mod_description}'''
 logoFile="logo.png"
 
 [[mixins]]
-config="apothicpenchanting.mixins.json"
+config="${mod_id}.mixins.json"
 
 [[mixins]]
-config="apothicpenchanting.client.mixins.json"
+config="${mod_id}.client.mixins.json"
 
 [[dependencies.${mod_id}]]
-modId="neoforge"
-type="required"
-versionRange="${neo_version_range}"
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="minecraft"
-type="required"
+mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="penchant"
-type="required"
+mandatory=true
 versionRange="[${penchant_version},)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="apothic_enchanting"
-type="required"
-versionRange="[${apothic_version},)"
+modId="apotheosis"
+mandatory=true
+versionRange="[${apotheosis_version},)"
 ordering="AFTER"
 side="BOTH"

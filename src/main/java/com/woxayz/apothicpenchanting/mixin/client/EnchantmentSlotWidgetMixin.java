@@ -15,7 +15,6 @@ import java.util.List;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -23,9 +22,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import archives.tater.penchant.client.gui.widget.EnchantmentSlotWidget;
 import archives.tater.penchant.util.PenchantmentHelper;
 
-@Mixin(EnchantmentSlotWidget.class)
+@Mixin(value = EnchantmentSlotWidget.class, remap = false)
 public class EnchantmentSlotWidgetMixin {
-    @Unique private static final String PRIVATE_INIT = "<init>(IILnet/minecraft/core/Holder;Ljava/util/List;ZZZZZZZZZ)V";
+    @Unique private static final String PRIVATE_INIT = "<init>(IILnet/minecraft/world/item/enchantment/Enchantment;Ljava/util/List;ZZZZZZZZZLjava/lang/Runnable;)V";
 
     @Shadow @Mutable private Component text;
 
@@ -38,7 +37,7 @@ public class EnchantmentSlotWidgetMixin {
     }
 
     @Inject(method = PRIVATE_INIT, at = @At("RETURN"))
-    private void apothicpenchanting$fullName(int x, int y, Holder<Enchantment> enchantment, List<Holder<Enchantment>> incompatible, boolean remove, boolean showXpCost, boolean showBookCost, boolean canUse, boolean alreadyAdded, boolean hasIngredient, boolean hasEnoughBooks, boolean hasEnoughXp, boolean isUnlocked, CallbackInfo ci) {
+    private void apothicpenchanting$fullName(int x, int y, Enchantment enchantment, List<Enchantment> incompatible, boolean remove, boolean showXpCost, boolean showBookCost, boolean canUse, boolean alreadyAdded, boolean hasIngredient, boolean hasEnoughBooks, boolean hasEnoughXp, boolean isUnlocked, Runnable onClick, CallbackInfo ci) {
         if (!isUnlocked && !alreadyAdded && ClueText.hidden()) {
             text = Component.empty();
             ((EnchantmentSlotWidget) (Object) this).setTooltip(Tooltip.create(Component.translatable("widget.penchant.enchantment_slot.tooltip.locked").withStyle(ChatFormatting.RED)));

@@ -5,7 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": "#apothic_enchanting:tomes"
+            "tag": "apothicpenchanting:tomes"
           }
         ]
       },

@@ -53,10 +53,11 @@ def jar_path(root: Path, props: dict[str, str]) -> Path:
 def metadata(props: dict[str, str], changelog: str) -> dict:
     minecraft = props["minecraft_version"]
     loader = "Forge" if minecraft == "1.20.1" else "NeoForge"
-    relations = [
-        {"slug": "penchant-reforged", "type": "requiredDependency"},
-        {"slug": "apothic-enchanting", "type": "requiredDependency"},
-    ]
+    relations = [{"slug": "penchant-reforged", "type": "requiredDependency"}]
+    if minecraft == "1.20.1":
+        relations.append({"slug": "apotheosis", "type": "requiredDependency"})
+    else:
+        relations.append({"slug": "apothic-enchanting", "type": "requiredDependency"})
     return {
         "changelog": changelog,
         "changelogType": "markdown",
