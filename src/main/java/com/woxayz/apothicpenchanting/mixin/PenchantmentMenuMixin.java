@@ -64,24 +64,37 @@ public abstract class PenchantmentMenuMixin implements TableMenuHooks {
     @Unique private boolean apothicpenchanting$closing;
 
     @ModifyConstant(
-            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
-            constant = @Constant(intValue = 90)
+            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;Lnet/minecraft/world/Container;Z)V",
+            constant = @Constant(intValue = 95)
     )
     private int apothicpenchanting$shiftInventory(int original) {
-        return original + GuiLayout.STRIP;
+        return original + GuiLayout.EXTRA;
+    }
+
+    @ModifyConstant(
+            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;Lnet/minecraft/world/Container;Z)V",
+            constant = @Constant(intValue = 63)
+    )
+    private int apothicpenchanting$shiftSlots(int original) {
+        return original + GuiLayout.HEADER;
     }
 
     @Inject(
-            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
+            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;Lnet/minecraft/world/Container;Z)V",
             at = @At("RETURN")
     )
-    private void apothicpenchanting$booksOnOpen(int containerId, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+    private void apothicpenchanting$booksOnOpen(int containerId, Inventory inventory, ContainerLevelAccess access, Container slots, boolean dropOnClose, CallbackInfo ci) {
         if (player.level().isClientSide() || !PenchantFlag.REWORKED_TABLE_MENU.isEnabled()) return;
+        // Easy Magic keeps the slots in the block. Those items are not copied into the table attachment.
+        if (!dropOnClose) {
+            this.access.execute((level, pos) -> bookCount.set(TablePower.compute(player, level, pos, ItemStack.EMPTY).books()));
+            return;
+        }
         apothicpenchanting$booksLoaded = true;
         this.access.execute((level, pos) -> {
-            if (level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity table && enchantSlots.getItem(1).isEmpty()) {
+            if (level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity table && this.enchantSlots.getItem(1).isEmpty()) {
                 ItemStack stored = StoredBooks.get(table);
-                if (!stored.isEmpty()) enchantSlots.setItem(1, stored);
+                if (!stored.isEmpty()) this.enchantSlots.setItem(1, stored);
             }
             bookCount.set(TablePower.compute(player, level, pos, ItemStack.EMPTY).books());
         });
@@ -110,7 +123,7 @@ public abstract class PenchantmentMenuMixin implements TableMenuHooks {
         if (player.level().isClientSide()) SyncedTableStats.clear();
     }
 
-    @Inject(method = "lambda$removed$17", at = @At("HEAD"), remap = false)
+    @Inject(method = "lambda$removed$19", at = @At("HEAD"), remap = false)
     private void apothicpenchanting$keepBooks(Player player, Level level, BlockPos pos, CallbackInfo ci) {
         if (level.isClientSide() || !PenchantFlag.REWORKED_TABLE_MENU.isEnabled()) return;
         apothicpenchanting$closing = true;
@@ -147,7 +160,7 @@ public abstract class PenchantmentMenuMixin implements TableMenuHooks {
         if (stats.ready() && !stats.allows(enchantment, menu.getEnchantingStack())) ci.cancel();
     }
 
-    @WrapOperation(method = "lambda$slotsChanged$13", remap = false, at = @At(value = "INVOKE", target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z"))
+    @WrapOperation(method = "lambda$slotsChanged$15", remap = false, at = @At(value = "INVOKE", target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z"))
     private boolean apothicpenchanting$countTreasureCurse(Set<?> set, Object enchantment, Operation<Boolean> original) {
         return apothicpenchanting$countTreasure(set, enchantment, original);
     }

@@ -25,7 +25,7 @@ Penchant writes an enchantment onto an Apothic tome instead of turning the tome 
 
 Put these jars in `libs/` (they are gitignored):
 
-- `penchant-neoforge-1.21.1-1.9.1.jar`
+- `penchant-neoforge-1.21.1-1.10.jar`
 - `ApothicEnchanting-1.21.1-1.6.0.jar`
 - `ApothicAttributes-1.21.1-2.10.1.jar`
 - `Placebo-1.21.1-9.9.2.jar`

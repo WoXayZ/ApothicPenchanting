@@ -26,12 +26,13 @@ public record TableStats(
         boolean raven,
         int maxEterna,
         boolean infusion,
+        int lecternBooks,
         Set<ResourceLocation> blacklist
 ) {
-    public static final TableStats EMPTY = new TableStats(false, 0, 0, 0, 0, false, false, false, 100, false, Set.of());
+    public static final TableStats EMPTY = new TableStats(false, 0, 0, 0, 0, false, false, false, 100, false, 0, Set.of());
 
     public int books() {
-        return Math.round(eterna * 1.5f);
+        return Math.round(eterna * 1.5f) + lecternBooks;
     }
 
     public boolean allows(Holder<Enchantment> enchantment, ItemStack stack) {

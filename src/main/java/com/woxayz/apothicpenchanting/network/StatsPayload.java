@@ -30,6 +30,7 @@ public record StatsPayload(TableStats stats) implements CustomPacketPayload {
         buf.writeBoolean(stats.raven());
         buf.writeVarInt(stats.maxEterna());
         buf.writeBoolean(stats.infusion());
+        buf.writeVarInt(stats.lecternBooks());
         buf.writeVarInt(stats.blacklist().size());
         for (ResourceLocation id : stats.blacklist()) buf.writeResourceLocation(id);
     }
@@ -44,10 +45,11 @@ public record StatsPayload(TableStats stats) implements CustomPacketPayload {
         boolean raven = buf.readBoolean();
         int maxEterna = buf.readVarInt();
         boolean infusion = buf.readBoolean();
+        int lecternBooks = buf.readVarInt();
         int count = buf.readVarInt();
         Set<ResourceLocation> blacklist = new HashSet<>();
         for (int i = 0; i < count; i++) blacklist.add(buf.readResourceLocation());
-        return new StatsPayload(new TableStats(true, eterna, quanta, arcana, clues, treasure, stable, raven, maxEterna, infusion, Set.copyOf(blacklist)));
+        return new StatsPayload(new TableStats(true, eterna, quanta, arcana, clues, treasure, stable, raven, maxEterna, infusion, lecternBooks, Set.copyOf(blacklist)));
     }
 
     public static void handle(StatsPayload payload, IPayloadContext context) {

@@ -45,7 +45,7 @@ public final class TablePower {
         });
 
         boolean infusion = InfusionRecipe.findMatch(level, stack, eterna, quanta, arcana) != null;
-        return new TableStats(true, eterna, quanta, arcana, gathered.clues(), gathered.treasure(), gathered.stable(), raven, maxEterna, infusion, Set.copyOf(blacklist));
+        return new TableStats(true, eterna, quanta, arcana, gathered.clues(), gathered.treasure(), gathered.stable(), raven, maxEterna, infusion, lecternBooks(level, pos), Set.copyOf(blacklist));
     }
 
     /**
@@ -56,14 +56,31 @@ public final class TablePower {
         if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) {
             return EnchantmentTableStats.gatherStats(level, pos, itemEnchantability);
         }
-        var offsets = PenchantCompat.ENCHIRIDION_INSTALLED
-                ? EnchantingTableBlock.BOOKSHELF_OFFSETS
-                : PenchantmentHelper.getBookshelfOffsets();
         EnchantmentTableStats.Builder builder = new EnchantmentTableStats.Builder(itemEnchantability);
-        for (BlockPos offset : offsets) {
+        for (BlockPos offset : offsets()) {
             EnchantmentTableStats.gatherStats(builder, level, pos.offset(offset));
         }
         return builder.build();
+    }
+
+    private static java.util.List<BlockPos> offsets() {
+        if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) return EnchantingTableBlock.BOOKSHELF_OFFSETS;
+        return PenchantCompat.ENCHIRIDION_INSTALLED
+                ? EnchantingTableBlock.BOOKSHELF_OFFSETS
+                : PenchantmentHelper.getBookshelfOffsets();
+    }
+
+    /** Penchant counts an empty lectern as 3 books, and 4 when it holds a book. Eterna does not include that. */
+    private static int lecternBooks(Level level, BlockPos pos) {
+        int books = 0;
+        for (BlockPos offset : offsets()) {
+            if (!EnchantingTableBlock.isValidBookShelf(level, pos, offset)) continue;
+            var state = level.getBlockState(pos.offset(offset));
+            if (state.hasProperty(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
+                books += state.getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK) ? 4 : 3;
+            }
+        }
+        return books;
     }
 
     public static int maxEterna(Player player) {

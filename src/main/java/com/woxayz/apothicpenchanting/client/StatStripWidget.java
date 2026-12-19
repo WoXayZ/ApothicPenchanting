@@ -130,7 +130,7 @@ public class StatStripWidget extends AbstractWidget {
         dragEterna = eterna;
         dragQuanta = quanta;
         dragArcana = arcana;
-        drag = new TableStats(stats.ready(), eterna, quanta, arcana, stats.clues(), stats.treasure(), stats.stable(), true, stats.maxEterna(), stats.infusion(), stats.blacklist());
+        drag = new TableStats(stats.ready(), eterna, quanta, arcana, stats.clues(), stats.treasure(), stats.stable(), true, stats.maxEterna(), stats.infusion(), stats.lecternBooks(), stats.blacklist());
         dragGeneration = SyncedTableStats.generation();
         PacketDistributor.sendToServer(new SetRavenPayload(Math.round(eterna), Math.round(quanta), Math.round(arcana)));
         return true;
@@ -155,7 +155,7 @@ public class StatStripWidget extends AbstractWidget {
         if (row == 0) dragEterna = value;
         else if (row == 1) dragQuanta = value;
         else dragArcana = value;
-        drag = new TableStats(stats.ready(), dragEterna, dragQuanta, dragArcana, stats.clues(), stats.treasure(), stats.stable(), true, stats.maxEterna(), stats.infusion(), stats.blacklist());
+        drag = new TableStats(stats.ready(), dragEterna, dragQuanta, dragArcana, stats.clues(), stats.treasure(), stats.stable(), true, stats.maxEterna(), stats.infusion(), stats.lecternBooks(), stats.blacklist());
         dragGeneration = SyncedTableStats.generation();
     }
 
