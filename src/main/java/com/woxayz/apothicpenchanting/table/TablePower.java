@@ -1,5 +1,7 @@
 package com.woxayz.apothicpenchanting.table;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -14,6 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 
@@ -54,13 +57,43 @@ public final class TablePower {
      */
     private static EnchantmentTableStats gather(Level level, BlockPos pos, int itemEnchantability) {
         if (!PenchantFlag.LENIENT_BOOKSHELF_PLACEMENT.isEnabled()) {
-            return EnchantmentTableStats.gatherStats(level, pos, itemEnchantability);
+            return gatherStats(level, pos, itemEnchantability);
         }
-        EnchantmentTableStats.Builder builder = new EnchantmentTableStats.Builder(itemEnchantability);
+        EnchantmentTableStats.Builder builder = newBuilder(itemEnchantability);
         for (BlockPos offset : offsets()) {
             EnchantmentTableStats.gatherStats(builder, level, pos.offset(offset));
         }
         return builder.build();
+    }
+
+    /**
+     * Apothic Enchanting 1.6.0 still takes the item enchantability. 1.6.1 dropped that argument.
+     * The compile jar is 1.6.0, so the newer methods are resolved at runtime.
+     */
+    private static EnchantmentTableStats gatherStats(Level level, BlockPos pos, int itemEnchantability) {
+        try {
+            return EnchantmentTableStats.gatherStats(level, pos, itemEnchantability);
+        } catch (NoSuchMethodError ignored) {
+            try {
+                Method method = EnchantmentTableStats.class.getMethod("gatherStats", LevelReader.class, BlockPos.class);
+                return (EnchantmentTableStats) method.invoke(null, level, pos);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Apothic Enchanting gatherStats is missing", e);
+            }
+        }
+    }
+
+    private static EnchantmentTableStats.Builder newBuilder(int itemEnchantability) {
+        try {
+            return new EnchantmentTableStats.Builder(itemEnchantability);
+        } catch (NoSuchMethodError ignored) {
+            try {
+                Constructor<EnchantmentTableStats.Builder> constructor = EnchantmentTableStats.Builder.class.getConstructor();
+                return constructor.newInstance();
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Apothic Enchanting table stats builder is missing", e);
+            }
+        }
     }
 
     private static java.util.List<BlockPos> offsets() {
